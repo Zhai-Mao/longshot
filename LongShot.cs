@@ -313,7 +313,7 @@ namespace LongShot
                     try
                     {
                         File.AppendAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "LongShot.log"),
-                            DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 捕获屏幕失败: " + ex + Environment.NewLine);
+                            DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " Screen capture failed: " + ex + Environment.NewLine);
                     }
                     catch { }
                 }
@@ -757,7 +757,7 @@ namespace LongShot
             Opacity = 0.35;
             Cursor = Cursors.Cross;
             DoubleBuffered = true;
-            Text = "长截图选区";
+            Text = "LongShot Selection";
         }
 
         protected override void OnShown(EventArgs e)
@@ -870,7 +870,7 @@ namespace LongShot
                 using (Font font = new Font("Microsoft YaHei", 13.0f, FontStyle.Bold))
                 {
                     TextRenderer.DrawText(graphics,
-                        "拖动选择截图区域；松开后滚动页面；完成后按 Ctrl+S 保存，Esc 取消",
+                        "Drag to select an area. Release, scroll, then press Ctrl+S. Press Esc to cancel.",
                         font, prompt, Color.White,
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
                 }
@@ -921,23 +921,23 @@ namespace LongShot
             if (!NativeMethods.RegisterHotKey(hotkeyWindow.Handle, HotkeyNewSelection,
                 NativeMethods.MOD_CONTROL | NativeMethods.MOD_ALT | NativeMethods.MOD_NOREPEAT, (uint)Keys.N))
             {
-                MessageBox.Show("无法注册 Ctrl+Alt+N，可能有其他程序占用了该热键。",
-                    "长截图工具", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Could not register Ctrl+Alt+N. Another application may be using it.",
+                    "LongShot", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
 
             ContextMenu menu = new ContextMenu();
-            menu.MenuItems.Add("开始选区 (Ctrl+Alt+N)", delegate { BeginSelection(); });
+            menu.MenuItems.Add("New Capture (Ctrl+Alt+N)", delegate { BeginSelection(); });
             menu.MenuItems.Add("-");
-            menu.MenuItems.Add("退出", delegate { ExitApplication(); });
+            menu.MenuItems.Add("Exit", delegate { ExitApplication(); });
 
             trayIcon = new NotifyIcon();
             trayIcon.Icon = SystemIcons.Application;
-            trayIcon.Text = "长截图工具：Ctrl+Alt+N";
+            trayIcon.Text = "LongShot - Ctrl+Alt+N";
             trayIcon.ContextMenu = menu;
             trayIcon.Visible = true;
             trayIcon.DoubleClick += delegate { BeginSelection(); };
-            trayIcon.ShowBalloonTip(3000, "长截图工具已启动",
-                "按 Ctrl+Alt+N 开始选区，滚动完成后按 Ctrl+S 保存到剪贴板。", ToolTipIcon.Info);
+            trayIcon.ShowBalloonTip(3000, "LongShot is running",
+                "Press Ctrl+Alt+N to capture. Press Ctrl+S to copy the long image.", ToolTipIcon.Info);
         }
 
         public void BeginSelection()
@@ -995,7 +995,7 @@ namespace LongShot
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("复制到剪贴板失败：" + ex.Message, "长截图工具",
+                    MessageBox.Show("Could not copy to the clipboard: " + ex.Message, "LongShot",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
@@ -1006,13 +1006,13 @@ namespace LongShot
             CloseOverlay();
             if (copied)
             {
-                trayIcon.ShowBalloonTip(2500, "长图已复制到剪贴板",
-                    "尺寸：" + width + " x " + height + "，可直接按 Ctrl+V 粘贴。", ToolTipIcon.Info);
+                trayIcon.ShowBalloonTip(2500, "Long image copied",
+                    width + " x " + height + " - press Ctrl+V to paste.", ToolTipIcon.Info);
             }
             else if (!string.IsNullOrEmpty(captureError))
             {
-                MessageBox.Show("无法抓取屏幕：" + captureError +
-                    "\r\n请在已登录且保持可见的桌面中运行本程序。", "长截图工具",
+                MessageBox.Show("Screen capture failed: " + captureError +
+                    "\r\nRun LongShot on a signed-in, visible desktop.", "LongShot",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
@@ -1135,7 +1135,7 @@ namespace LongShot
             {
                 if (!createdNew)
                 {
-                    MessageBox.Show("长截图工具已经在运行。", "长截图工具",
+                    MessageBox.Show("LongShot is already running.", "LongShot",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
@@ -1157,8 +1157,8 @@ namespace LongShot
                             DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + ex + Environment.NewLine);
                     }
                     catch { }
-                    MessageBox.Show("程序发生错误：" + ex.Message + "\r\n" +
-                        "可在程序目录查看 LongShot.log。", "长截图工具",
+                    MessageBox.Show("LongShot encountered an error: " + ex.Message + "\r\n" +
+                        "See LongShot.log in the application folder.", "LongShot",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }

@@ -1,226 +1,103 @@
-# LongShot 拼接算法
+# Stitching Algorithm
 
-LongShot 的目标不是“尽量找一块相似区域”，而是从两张相邻截图中求出唯一可信的纵向位移，然后只写入尚未出现在长图里的行。
+LongShot does not guess where to cut a screenshot. It finds the vertical displacement between adjacent frames, verifies it, and appends only the rows that are genuinely new.
 
-## 1. 问题定义
+## 1. Frame Relation
 
-设截取区域宽度为 `W`、高度为 `H`。相邻两帧分别为 `A` 和 `B`。
-
-当页面向下滚动 `d` 像素时：
+Let `A` be the previous anchored frame, `B` the current frame, and `H` the viewport height. A downward scroll of `d` pixels produces:
 
 ```text
-B[y] = A[y + d],    0 <= y < H - d
+B[y] = A[y + d]       0 <= y < H - d
 ```
 
-长图末尾已经包含 `A` 的全部内容，因此 `B` 中只有以下区间是新的：
+Rows `B[H - d ... H - 1]` are the only new content.
+
+## 2. Continuous Capture
+
+- Wheel and WinEvent hooks update an activity timestamp.
+- A recent scroll tick enables a 300 ms high-rate capture burst.
+- The worker captures the next frame immediately after stitching the previous one.
+- Idle capture runs at a low rate to reduce CPU usage.
+
+There is no fixed-size frame queue that can silently drop transition frames.
+
+## 3. Row Signatures
+
+Each row is divided into up to 48 horizontal bins. Every bin stores average B, G, and R values.
 
 ```text
-B[H - d, H)
+signature[row][bin] = (meanB, meanG, meanR)
 ```
 
-正确结果要求：
+Scrollbar columns are trimmed when enough width is available. A row texture score combines horizontal and vertical variation. Up to 48 textured rows are selected as anchors across the full viewport.
 
-1. 找到准确的 `d`。
-2. 只复制 `d` 行。
-3. 当 `d` 不可信时拒绝写入，而不是猜测。
+Each anchor is compared with its two vertical neighbors to reduce false matches in tables and repeated lists.
 
-## 2. 采集策略：滚动越快，采样越密
+## 4. Shift Search
 
-旧版本把滚动事件转换成布尔信号，再由异步队列交给消费线程。快速滚动时事件会被合并，队列满时还会丢帧，导致消费线程看到的两帧已经不存在足够的重叠区域。
+For every candidate `d`, LongShot compares `candidate[row]` with `reference[row + d]`.
 
-LongShot 使用以下策略：
+Normal windows keep at least 20% overlap, clamped between 48 and 128 rows. Smaller overlaps are too ambiguous for a reliable append.
 
-- 鼠标滚轮钩子和 WinEvent 钩子只更新时间戳。
-- 收到滚动信号后进入 300ms 高频采集窗口。
-- 高频窗口中，完成一帧拼接后立即抓下一帧，不排队、不主动丢帧。
-- 静止时每 120ms 低频检查一次，降低空闲 CPU 占用。
+Row errors use RMS instead of mean absolute error. RMS stays sensitive to sparse text strokes on mostly white pages.
 
-这样，快速滚动时相邻帧位移保持在可验证范围内。
-
-## 3. 行特征分析
-
-程序不直接对全图做 `O(H²W)` 的逐像素搜索，而是把每一行压缩为水平方向的 RGB 分箱均值。
-
-### 3.1 边缘裁剪
-
-为了降低滚动条和窗口边框的影响：
-
-- 宽屏区域：左右分别跳过 20px、60px。
-- 中等宽度：左右分别跳过 8px、24px。
-- 很窄的区域：不裁剪，直接使用全部有效宽度。
-
-### 3.2 RGB 行签名
-
-每一行被等分为最多 48 个水平分箱，每个分箱保存 B、G、R 三个通道的平均值：
+Two match bands are counted:
 
 ```text
-rowSignature[y][bin] = (meanB, meanG, meanR)
+good  <= 4.5
+close <= 20.0
 ```
 
-平均而不是稀疏点采样，可以保留细文字笔画的信息，也能容忍一像素级的亚像素滚动模糊。
-
-### 3.3 行纹理强度
-
-每行还会计算水平变化与相邻行垂直变化的组合能量：
-
-```text
-E[y] = horizontalEnergy[y] + verticalEnergy[y]
-```
-
-只有 `E[y] >= 1.8` 的行才会作为候选锚点。纯色空白行不能帮助确认位移，因此不参与投票。
-
-### 3.4 自适应锚点
-
-最多从有效纹理行中均匀选出 48 个锚点。选择时覆盖整个视口，而不是只关注长图底部的几十行。
-
-使用三行上下文比较：
-
-```text
-bandError = (error[y - 1] + error[y] + error[y + 1]) / 3
-```
-
-三行上下文可以显著减少重复表格、等距列表和单行动画造成的误匹配。
-
-### 3.5 RMS 行误差
-
-两个行签名之间的距离使用均方根误差：
-
-```text
-rowError = sqrt(mean((sigA - sigB)^2))
-```
-
-与普通平均绝对误差相比，RMS 对稀疏文字更敏感。一页白底文档里，文字只占很小面积，普通均值容易让“有文字行”和“空白行”看起来接近；RMS 会放大大分箱中的差异。
-
-## 4. 全局位移搜索
-
-对每一个候选位移 `d`，比较：
-
-```text
-candidate[row] <-> reference[row + d],    0 <= row < H - d
-```
-
-### 4.1 最小重叠
-
-正常窗口至少保留 20% 的视口重叠，并限制在 48～128 行之间。
-
-```text
-height >= 160: minOverlap = clamp(height / 5, 48, 128)
-height <  160: minOverlap = max(4, height / 4)
-```
-
-接受非常小的重叠容易产生歧义。LongShot 宁可等待下一帧，也不使用不可靠的位移。
-
-### 4.2 候选评分
-
-每一个锚点误差会进入两个区间：
-
-- `error <= 4.5`：高质量匹配。
-- `error <= 20.0`：可接受匹配，同时覆盖亚像素滚动。
-
-评分公式：
+Candidate score:
 
 ```text
 score = 2.2 * goodRatio + 0.8 * closeRatio - 0.015 * trimmedAverageError
 ```
 
-`trimmedAverageError` 会丢弃最差的 25% 锚点，用来容忍固定页头、动态光标、小面积广告或视频等局部变化。
+The worst 25% of anchors are ignored by `trimmedAverageError`, which tolerates fixed headers, cursors, and small animations.
 
-### 4.3 置信度门槛
+A result is accepted only when its score and match ratios meet strict confidence thresholds. If two distant offsets look almost equally good, the match is rejected.
 
-候选位移必须满足以下任一条件：
+## 5. Pixel Verification
 
-```text
-goodRatio >= 0.42 && averageError <= 8
-closeRatio >= 0.72 && averageError <= 10
-goodRatio >= 0.20 && closeRatio >= 0.55 && averageError <= 8
-```
-
-静止位移 `d = 0` 还要求更高的匹配率，避免把一次真实滚动误判成静止。
-
-### 4.4 歧义拒绝
-
-如果存在另一个与本地位移相差超过 2px、但评分非常接近的候选，程序会拒绝本次匹配。唯一例外是原始行特征几乎完全精确一致时。
-
-这一步专门针对重复列表和等距图案：当画面本身不能唯一决定位移时，不做猜测。
-
-## 5. 原始像素二次校验
-
-行签名只负责快速筛选。最终位移还会回到原始 BGRA 像素，对锚点整行计算 RGB RMS：
+The chosen shift is checked again against original BGRA pixels on the anchor rows:
 
 ```text
-rms <= 8   -> good
-rms <= 28  -> close
+RMS <= 8   -> good
+RMS <= 28  -> close
 ```
 
-通过标准：
+The final shift must pass `goodRatio >= 0.40` or `closeRatio >= 0.62`. This rejects coincidental row-signature matches.
 
-```text
-goodRatio >= 0.40 || closeRatio >= 0.62
-```
+## 6. Viewport Tracking
 
-这样可以过滤掉“行均值碰巧相似”的假匹配，同时允许亚像素渲染带来的轻微颜色变化。
+The session stores:
 
-## 6. 视口位置与长图增长
+- `longHeight`: current long-image height.
+- `viewportTop`: top coordinate of the anchor frame in the long image.
+- `anchorFrame`: last successfully aligned frame.
 
-程序维护：
-
-- `longHeight`：长图当前高度。
-- `viewportTop`：最近锚点帧顶部在长图中的坐标。
-- `anchorFrame`：最近一次成功定位的锚点帧。
-
-当检测到向下位移 `d > 0`：
+For a downward shift:
 
 ```text
 newTop = viewportTop + d
 neededBottom = newTop + H
 ```
 
-如果 `neededBottom > longHeight`，则追加：
+If `neededBottom > longHeight`, the bottom `neededBottom - longHeight` rows of the current frame are appended.
 
-```text
-addRows = neededBottom - longHeight
-sourceStart = H - addRows
-copy currentFrame[sourceStart, H)
-```
+For an upward shift, only `viewportTop` changes. No duplicate rows are appended.
 
-当检测到向上位移时，仅更新 `viewportTop`，不会追加重复内容。
+## 7. Stationary and Sub-Pixel Motion
 
-### 为什么静止帧不更新锚点
+When `d == 0`, the current frame replaces nothing and the anchor remains unchanged. This lets several small sub-pixel steps accumulate until they pass one device pixel.
 
-在触控板平滑滚动或高 DPI 缩放下，两帧之间可能只移动 0.2～0.8 个物理像素。如果每帧都把锚点更新为当前帧，每次位移都会四舍五入到 0，真正的整数像素移动将永远无法累计。
+Updating the anchor on every stationary frame would round each small motion back to zero and stall slow smooth scrolling.
 
-LongShot 在 `delta == 0` 时保留原锚点。几帧之后相对锚点的累计位移超过 1px，就会被识别并一次性追加正确行数。
+## 8. Failure Policy
 
-## 7. 状态机
+- No confident shift: hold the anchor and capture again.
+- No verified pixel match: append nothing.
+- Reverse scroll: move the viewport without growing the image.
+- A jump larger than the viewport overlap cannot be reconstructed from existing pixels; high-rate capture is used to avoid it.
 
-```mermaid
-stateDiagram-v2
-    [*] --> InitialFrame
-    InitialFrame --> Idle: 保存首帧
-    Idle --> Analyze: 新帧变化
-    Analyze --> Rejected: 位移不明确
-    Rejected --> Idle: 保持锚点
-    Analyze --> Stationary: delta = 0
-    Stationary --> Idle: 保持锚点
-    Analyze --> Append: delta > 0 且通过像素校验
-    Analyze --> MoveUp: delta < 0 且通过像素校验
-    Append --> Idle: 更新锚点与视口
-    MoveUp --> Idle: 更新锚点与视口
-```
-
-## 8. 复杂度
-
-- 行特征构建：`O(W × H)`
-- 位移搜索：最多 48 个锚点、约 `O(H)` 个候选位移，每个锚点比较 3 行、48 个分箱。
-- 原始像素校验：只检查锚点行，`O(K × W)`，其中 `K <= 48`。
-- 长图扩容：按 2 倍增长，均摊追加成本为 `O(新增行数)`。
-
-因此每一帧的匹配开销主要与视口高度线性相关，而不是传统模板搜索的高额重复扫描。
-
-## 9. 已知边界
-
-- 如果两帧之间页面瞬间跳过了整个视口，截图中物理上不存在中间像素，任何算法都无法还原。LongShot 使用高频连续采集尽量避免这种情况。
-- 固定元素如果覆盖超过一半视口，可用于定位的移动内容会减少，程序会倾向于拒绝追加而不是错误拼接。
-- 页面在滚动过程中发生布局重排、懒加载导致内容高度变化时，不能保证与原始文档逐像素一致。
-
-这一策略的核心是：**可验证时精确追加，不可验证时保持克制。**

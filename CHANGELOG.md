@@ -1,35 +1,24 @@
 # Changelog
 
-所有重要更新都会记录在此文件。
-
-格式参考 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循语义化版本。
-
 ## [1.0.0] - 2026-12-23
 
 ### Added
 
-- 全局热键 `Ctrl + Alt + N` 选区入口。
-- 托盘驻留、单击/双击唤起选区。
-- 滚轮钩子与 WinEvent 双通道滚动感知。
-- 300ms 高频连续抓帧窗口。
-- 48 分箱 RGB 行签名与纹理能量分析。
-- 相邻帧全局纵向位移搜索。
-- 三行上下文比较与固定页头容忍。
-- 原始像素 RMS 二次校验。
-- 向上、向下滚动和静止帧状态管理。
-- `Ctrl + S` 复制完整长图到剪贴板。
-- GitHub Actions 自动构建与标签发布。
+- Global `Ctrl + Alt + N` hotkey and system tray launcher.
+- Continuous high-rate capture driven by wheel and WinEvent activity.
+- RGB row signatures, whole-frame shift search, and pixel verification.
+- Forward, reverse, stationary, and sub-pixel scroll handling.
+- `Ctrl + S` clipboard export.
+- GitHub Actions build and automatic tagged releases.
 
 ### Fixed
 
-- 修复快速滚动时因事件合并和队列丢帧造成的片段缺失。
-- 修复匹配失败时整帧追加造成的重复拼接。
-- 修复停止采集时工作线程与位图资源释放的竞态。
-- 修复亚像素缓慢滚动下累计位移被每帧清零的问题。
+- Missing sections caused by dropped frames during fast scrolling.
+- Duplicate stitching caused by fallback full-frame appends.
+- Worker shutdown and bitmap resource races.
 
 ### Verified
 
-- 10 帧合成页面前进、停留、回滚和再次前进测试通过。
-- 360×360 视口、最大滚动 280px，长图高度精确为 640px。
-- 新增区域逐字节校验一致。
-- 热键注册、选区打开、选区取消和托盘进程存活测试通过。
+- Synthetic 10-frame test with forward, reverse, and stationary frames.
+- Exact `640px` output height and byte-for-byte pixel verification.
+- Hotkey registration, selection window, cancel flow, and process lifetime.

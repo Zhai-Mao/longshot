@@ -50,8 +50,8 @@
     <text x="34" y="22" fill="#AEE7FF" font-size="13" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-weight="700" letter-spacing="1.8">WINDOWS SCROLL CAPTURE</text>
 
     <text x="0" y="130" fill="url(#text)" font-size="83" font-family="Segoe UI, Arial, sans-serif" font-weight="800" letter-spacing="-2.5">LONGSHOT</text>
-    <text x="4" y="184" fill="#F1F6FF" font-size="31" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-weight="700">滚动截屏 · 快而不缺，拼而不重</text>
-    <text x="4" y="229" fill="#9FB3D1" font-size="17" font-family="Segoe UI, Microsoft YaHei, sans-serif">高帧率连续采集  /  相邻帧全幅位移匹配  /  原始像素二次校验</text>
+    <text x="4" y="184" fill="#F1F6FF" font-size="31" font-family="Segoe UI, Arial, sans-serif" font-weight="700">SCROLLING SCREENSHOT · FAST. COMPLETE. EXACT.</text>
+    <text x="4" y="229" fill="#9FB3D1" font-size="17" font-family="Segoe UI, Arial, sans-serif">HIGH-RATE CAPTURE  /  WHOLE-FRAME ALIGNMENT  /  PIXEL VERIFICATION</text>
 
     <g transform="translate(4 270)">
       <rect width="142" height="42" rx="12" fill="#0E2139" stroke="#2DE2E6" stroke-opacity="0.38"/>
