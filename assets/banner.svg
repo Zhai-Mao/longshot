@@ -1,0 +1,115 @@
+<svg width="1600" height="520" viewBox="0 0 1600 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="80" y1="30" x2="1520" y2="500" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#07111F"/>
+      <stop offset="0.48" stop-color="#0B1830"/>
+      <stop offset="1" stop-color="#160B2D"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="1040" y1="60" x2="1380" y2="460" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2DE2E6"/>
+      <stop offset="0.48" stop-color="#5B8CFF"/>
+      <stop offset="1" stop-color="#C75CFF"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="1080" y1="80" x2="1360" y2="460" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#162A4A"/>
+      <stop offset="1" stop-color="#251545"/>
+    </linearGradient>
+    <linearGradient id="text" x1="106" y1="150" x2="810" y2="330" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="0.58" stop-color="#BFE9FF"/>
+      <stop offset="1" stop-color="#C9B8FF"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1240 160) rotate(90) scale(310 360)">
+      <stop stop-color="#4A7DFF" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#4A7DFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1170 420) rotate(-35) scale(360 260)">
+      <stop stop-color="#C75CFF" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#C75CFF" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" stroke="#8DA8D4" stroke-opacity="0.08"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="28" flood-color="#02050A" flood-opacity="0.7"/>
+    </filter>
+    <filter id="soft" x="-150%" y="-150%" width="400%" height="400%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="520" rx="32" fill="url(#bg)"/>
+  <rect width="1600" height="520" rx="32" fill="url(#grid)"/>
+  <rect width="1600" height="520" rx="32" fill="url(#glow1)"/>
+  <rect width="1600" height="520" rx="32" fill="url(#glow2)"/>
+  <rect x="1" y="1" width="1598" height="518" rx="31" stroke="#8CB9FF" stroke-opacity="0.2"/>
+
+  <g transform="translate(94 84)">
+    <rect width="186" height="34" rx="17" fill="#122844" stroke="#3AA8FF" stroke-opacity="0.45"/>
+    <circle cx="20" cy="17" r="5" fill="#2DE2E6"/>
+    <text x="34" y="22" fill="#AEE7FF" font-size="13" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-weight="700" letter-spacing="1.8">WINDOWS SCROLL CAPTURE</text>
+
+    <text x="0" y="130" fill="url(#text)" font-size="83" font-family="Segoe UI, Arial, sans-serif" font-weight="800" letter-spacing="-2.5">LONGSHOT</text>
+    <text x="4" y="184" fill="#F1F6FF" font-size="31" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-weight="700">滚动截屏 · 快而不缺，拼而不重</text>
+    <text x="4" y="229" fill="#9FB3D1" font-size="17" font-family="Segoe UI, Microsoft YaHei, sans-serif">高帧率连续采集  /  相邻帧全幅位移匹配  /  原始像素二次校验</text>
+
+    <g transform="translate(4 270)">
+      <rect width="142" height="42" rx="12" fill="#0E2139" stroke="#2DE2E6" stroke-opacity="0.38"/>
+      <text x="71" y="27" text-anchor="middle" fill="#B9F6F7" font-size="14" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-weight="700">ZERO FRAME DROP</text>
+      <rect x="154" width="154" height="42" rx="12" fill="#151A38" stroke="#8D8AFF" stroke-opacity="0.4"/>
+      <text x="231" y="27" text-anchor="middle" fill="#D3D3FF" font-size="14" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-weight="700">EXACT ROW STITCH</text>
+      <rect x="320" width="145" height="42" rx="12" fill="#261535" stroke="#C75CFF" stroke-opacity="0.42"/>
+      <text x="392.5" y="27" text-anchor="middle" fill="#E9C7FF" font-size="14" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-weight="700">CTRL+S EXPORT</text>
+    </g>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1030" y="58" width="460" height="404" rx="30" fill="#091427" stroke="#6A8FC7" stroke-opacity="0.32"/>
+    <rect x="1054" y="82" width="412" height="356" rx="20" fill="url(#panel)" stroke="#749BDB" stroke-opacity="0.25"/>
+
+    <g opacity="0.9">
+      <rect x="1080" y="108" width="360" height="70" rx="12" fill="#0C1D34" stroke="#38D5E8" stroke-opacity="0.38"/>
+      <rect x="1100" y="123" width="143" height="10" rx="5" fill="#77DDF3"/>
+      <rect x="1100" y="144" width="242" height="7" rx="3.5" fill="#55799F"/>
+      <rect x="1364" y="120" width="54" height="20" rx="10" fill="#163D55"/>
+      <circle cx="1385" cy="130" r="4" fill="#2DE2E6"/>
+      <rect x="1393" y="127" width="15" height="6" rx="3" fill="#2DE2E6" fill-opacity="0.55"/>
+
+      <rect x="1080" y="190" width="360" height="70" rx="12" fill="#0D1E39" stroke="#6C84FF" stroke-opacity="0.36"/>
+      <rect x="1100" y="205" width="175" height="10" rx="5" fill="#9CB3FF"/>
+      <rect x="1100" y="226" width="228" height="7" rx="3.5" fill="#55799F"/>
+      <rect x="1364" y="202" width="54" height="20" rx="10" fill="#27305E"/>
+      <circle cx="1385" cy="212" r="4" fill="#7B94FF"/>
+      <rect x="1393" y="209" width="15" height="6" rx="3" fill="#7B94FF" fill-opacity="0.6"/>
+
+      <rect x="1080" y="272" width="360" height="70" rx="12" fill="#101B38" stroke="#B45CFF" stroke-opacity="0.36"/>
+      <rect x="1100" y="287" width="132" height="10" rx="5" fill="#D1A2FF"/>
+      <rect x="1100" y="308" width="255" height="7" rx="3.5" fill="#626F9F"/>
+      <rect x="1364" y="284" width="54" height="20" rx="10" fill="#3C235B"/>
+      <circle cx="1385" cy="294" r="4" fill="#C75CFF"/>
+      <rect x="1393" y="291" width="15" height="6" rx="3" fill="#C75CFF" fill-opacity="0.6"/>
+
+      <rect x="1080" y="352" width="360" height="62" rx="12" fill="#111A35" stroke="#7A7CAE" stroke-opacity="0.3"/>
+      <rect x="1100" y="367" width="168" height="10" rx="5" fill="#B7C3E5"/>
+      <rect x="1100" y="388" width="215" height="7" rx="3.5" fill="#5B6C91"/>
+    </g>
+
+    <g>
+      <path d="M1450 112V408" stroke="url(#accent)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M1450 112V408" stroke="url(#accent)" stroke-width="12" stroke-linecap="round" opacity="0.28" filter="url(#soft)"/>
+      <circle cx="1450" cy="112" r="8" fill="#2DE2E6"/>
+      <circle cx="1450" cy="408" r="8" fill="#C75CFF"/>
+      <rect x="1436" y="218" width="45" height="76" rx="22.5" fill="#0A1830" stroke="#84A8FF" stroke-opacity="0.42"/>
+      <path d="M1450 235L1465 253L1450 271M1465 253H1435" stroke="#CBD9FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <g transform="translate(1028 480)">
+    <circle cx="8" cy="8" r="6" fill="#2DE2E6"/>
+    <text x="24" y="13" fill="#8FA8C9" font-size="13" font-family="Segoe UI, Microsoft YaHei, sans-serif">FAST SCROLL READY</text>
+    <circle cx="207" cy="8" r="6" fill="#7B94FF"/>
+    <text x="223" y="13" fill="#8FA8C9" font-size="13" font-family="Segoe UI, Microsoft YaHei, sans-serif">DUAL VERIFICATION</text>
+    <circle cx="416" cy="8" r="6" fill="#C75CFF"/>
+    <text x="432" y="13" fill="#8FA8C9" font-size="13" font-family="Segoe UI, Microsoft YaHei, sans-serif">READY TO PASTE</text>
+  </g>
+</svg>
